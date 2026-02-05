@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lớp Học Vui Nhộn - Food Game</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #fdfaf1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #e67e22;
+            margin-bottom: 10px;
+        }
+
+        #food-image {
+            width: 250px;
+            height: 250px;
+            object-fit: contain;
+            border: 5px solid #f1c40f;
+            border-radius: 15px;
+            margin: 20px 0;
+            background: #fff;
+        }
+
+        .scrambled-word {
+            font-size: 4rem;
+            letter-spacing: 15px;
+            color: #3498db;
+            font-weight: bold;
+            margin: 20px 0;
+            text-transform: uppercase;
+            text-shadow: 2px 2px #ecf0f1;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        input {
+            font-size: 1.5rem;
+            padding: 10px;
+            width: 300px;
+            border: 3px solid #bdc3c7;
+            border-radius: 10px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .btn {
+            font-size: 1.2rem;
+            padding: 12px 30px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            transition: 0.3s;
+            color: white;
+        }
+
+        .btn-check {
+            background: #27ae60;
+        }
+
+        .btn-hint {
+            background: #f39c12;
+        }
+
+        .btn-next {
+            background: #8e44ad;
+        }
+
+        #message {
+            height: 30px;
+            font-weight: bold;
+            margin: 10px;
+            font-size: 1.3rem;
+        }
+
+        .score-board {
+            font-size: 1.5rem;
+            margin-top: 20px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>🍎 ĐỐ VUI TỪ VỰNG 🥦</h1>
+
+        <img id="food-image" src="" alt="Food Image">
+
+        <div class="scrambled-word" id="scrambled-display">-----</div>
+
+        <div id="message"></div>
+
+        <div class="input-group">
+            <input type="text" id="user-input" placeholder="Nhập từ đúng..." autocomplete="off">
+        </div>
+
+        <div>
+            <button class="btn btn-check" onclick="checkAnswer()">KIỂM TRA</button>
+            <button class="btn btn-hint" onclick="showHint()">GỢI Ý</button>
+            <button class="btn btn-next" onclick="nextQuestion()">TỪ TIẾP THEO</button>
+        </div>
+
+        <div class="score-board">
+            Câu: <span id="current-index">1</span>/10 | Điểm: <span id="score">0</span>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            { name: 'lettuce', img: 'images/lettuce.jpeg' },
+            { name: 'cereal', img: 'images/cereal.jpeg' },
+            { name: 'chili', img: 'images/chilli.jpeg' },
+            { name: 'corn', img: 'images/corn.jpeg' },
+            { name: 'zucchini', img: 'images/zucchini.jpeg' },
+            { name: 'jam', img: 'images/jam.jpeg' },
+            { name: 'nuts', img: 'images/nut.jpeg' },
+            { name: 'olives', img: 'images/olives.jpeg' },
+            { name: 'strawberry', img: 'images/strawberry.jpeg' },
+            { name: 'broccoli', img: 'images/broccoli.jpeg' }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+
+        function shuffle(word) {
+            let shuffled = word.split('').sort(() => Math.random() - 0.5).join('');
+            if (shuffled === word) return shuffle(word); // Đảm bảo từ bị xáo trộn thật sự
+            return shuffled;
+        }
+
+        function loadQuestion() {
+            const item = data[currentIndex];
+            document.getElementById('food-image').src = item.img;
+            document.getElementById('scrambled-display').textContent = shuffle(item.name);
+            document.getElementById('user-input').value = '';
+            document.getElementById('message').textContent = '';
+            document.getElementById('message').style.color = 'black';
+            document.getElementById('current-index').textContent = currentIndex + 1;
+        }
+
+        function checkAnswer() {
+            const userInput = document.getElementById('user-input').value.toLowerCase().trim();
+            const correctAnswer = data[currentIndex].name.toLowerCase();
+            const msg = document.getElementById('message');
+
+            if (userInput === correctAnswer) {
+                msg.textContent = "CHÍNH XÁC! 🎉";
+                msg.style.color = "#27ae60";
+                score += 10;
+                document.getElementById('score').textContent = score;
+                setTimeout(nextQuestion, 1500);
+            } else {
+                msg.textContent = "SAI RỒI, THỬ LẠI NHÉ! ❌";
+                msg.style.color = "#e74c3c";
+            }
+        }
+
+        function showHint() {
+            const correctAnswer = data[currentIndex].name;
+            document.getElementById('user-input').value = correctAnswer[0]; // Gợi ý chữ cái đầu
+            document.getElementById('message').textContent = "Gợi ý: Bắt đầu bằng chữ '" + correctAnswer[0].toUpperCase() + "'";
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < data.length) {
+                loadQuestion();
+            } else {
+                alert("Chúc mừng cả lớp! Tổng điểm là: " + score);
+                currentIndex = 0;
+                score = 0;
+                document.getElementById('score').textContent = score;
+                loadQuestion();
+            }
+        }
+
+        // Nhấn Enter để kiểm tra
+        document.getElementById('user-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Khởi động game
+        loadQuestion();
+    </script>
+</body>
+
+</html>
